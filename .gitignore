@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.local
+backend/public/images/*
+backend/public/videos/*
+!backend/public/images/.gitkeep
+!backend/public/videos/.gitkeep
+.DS_Store

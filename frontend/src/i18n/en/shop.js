@@ -1,0 +1,23 @@
+// Trang Shop
+export default {
+  'Mua sắm': 'Shop',
+  'Giảm giá / Outlet': 'Sale / Outlet',
+  'Tất cả sản phẩm': 'All products',
+  'Kết quả cho “{q}”': 'Results for “{q}”',
+  'Tất cả': 'All',
+  'Bộ lọc ({n})': 'Filters ({n})',
+  'Bộ lọc': 'Filters',
+  '1 sản phẩm': '1 product',
+  '{n} sản phẩm': '{n} products',
+  'Màu sắc': 'Colour',
+  'Khoảng giá': 'Price range',
+  'Xoá bộ lọc': 'Clear filters',
+  'Đang tải sản phẩm…': 'Loading products…',
+  'Không tìm thấy sản phẩm phù hợp.': 'No matching products found.',
+  'Dưới 400.000₫': 'Under 400,000₫',
+  '400.000₫ – 800.000₫': '400,000₫ – 800,000₫',
+  'Trên 800.000₫': 'Over 800,000₫',
+  'Mới nhất': 'Newest',
+  'Giá tăng dần': 'Price: low to high',
+  'Giá giảm dần': 'Price: high to low',
+}

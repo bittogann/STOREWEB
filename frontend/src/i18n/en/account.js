@@ -1,0 +1,53 @@
+// Từ điển tiếng Anh: AccountPage + Wishlist
+export default {
+  // Auth
+  'Đăng nhập thành công!': 'Signed in successfully!',
+  'Tạo tài khoản thành công!': 'Account created successfully!',
+  'Có lỗi xảy ra, vui lòng thử lại.': 'Something went wrong. Please try again.',
+  'Đăng nhập': 'Sign in',
+  'Đăng ký': 'Sign up',
+  'Họ': 'Last name',
+  'Tên *': 'First name *',
+  'Tên': 'First name',
+  'Số điện thoại': 'Phone number',
+  'Mật khẩu': 'Password',
+  'Đang xử lý…': 'Processing…',
+  'Tạo tài khoản': 'Create account',
+  'Đang tải…': 'Loading…',
+  // Orders
+  'Bạn chưa có đơn hàng nào.': "You haven't placed any orders yet.",
+  'Giao tới': 'Delivered to',
+  // Profile
+  'Đã lưu thông tin!': 'Your details have been saved!',
+  'Không lưu được.': 'Could not save your changes.',
+  'Đổi mật khẩu (bỏ trống nếu không đổi)': 'Change password (leave blank to keep current)',
+  'Lưu thay đổi': 'Save changes',
+  // Addresses
+  'Không lưu được địa chỉ.': 'Could not save the address.',
+  'Nhập địa chỉ.': 'Please enter an address.',
+  'Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố': 'House number, street, ward, district, city / province',
+  'Chưa có địa chỉ nào.': 'No saved addresses yet.',
+  'Địa chỉ': 'Address',
+  'Mặc định': 'Default',
+  'Đặt mặc định': 'Set as default',
+  'Xoá': 'Delete',
+  'Thêm địa chỉ': 'Add address',
+  'Người nhận': 'Recipient',
+  'Thành phố': 'City',
+  // Account page
+  'Tài khoản': 'Account',
+  'VIP': 'VIP',
+  'Thành viên': 'Member',
+  'Tổng chi tiêu:': 'Total spent:',
+  'còn {amount} để lên VIP': '{amount} to go until VIP',
+  'Trang quản trị': 'Admin dashboard',
+  'Đã đăng xuất': 'Signed out',
+  'Đăng xuất': 'Sign out',
+  'Đơn hàng': 'Orders',
+  'Hồ sơ': 'Profile',
+  // Wishlist
+  'Danh sách yêu thích': 'Wishlist',
+  'Yêu thích ({n})': 'Favourites ({n})',
+  'Bạn chưa lưu sản phẩm nào.': "You haven't saved any products yet.",
+  'Khám phá sản phẩm': 'Discover products',
+}
