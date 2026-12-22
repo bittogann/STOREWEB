@@ -7,7 +7,7 @@ export function wantPhoneShell() {
   if (window.__MF_INNER) return false
   if (window.innerWidth < MIN_WIDE) return false
   const h = window.location.hash
-  if (h === '#admin' || h === '#desktop') return false
+  if (h === '#admin' || h === '#desktop' || h === '#app') return false
   try { if (window.self === window.top) return false } catch { /* bị chặn: coi như đang trong khung nhúng */ }
   return true
 }

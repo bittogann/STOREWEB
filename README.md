@@ -70,6 +70,18 @@ Sau khi deploy, mọi chỉnh sửa đều làm trên trang `/admin`, không c�
 ### Tên miền riêng (VD midfinger.vn)
 Vercel → Settings → Domains → thêm domain, trỏ DNS theo hướng dẫn. Thêm domain đó vào `FRONTEND_URL` ở Render.
 
+## App quản trị trên điện thoại (cài như một ứng dụng)
+
+Mở `https://<tên-miền-web>/app` trên điện thoại, đăng nhập bằng đúng tài khoản admin (`ADMIN_USERNAME` / `ADMIN_PASSWORD`).
+- **Đơn hàng:** lọc theo trạng thái, tìm theo mã/tên/số điện thoại, bấm vào đơn để gọi khách, chép địa chỉ giao, xác nhận → giao → hoàn tất hoặc huỷ.
+  Đơn mới tới được báo bằng chuông, rung và dòng thông báo (làm mới tự động mỗi 30 giây và qua WebSocket).
+- **Thêm SP:** chụp hoặc chọn ảnh từ điện thoại, nhập tên, giá, danh mục, size, màu, tồn kho, rồi đăng. Sản phẩm hiện ngay trên web.
+- **Sản phẩm:** sửa giá, tồn kho, size hết hàng, thêm/xoá ảnh, xoá sản phẩm.
+- **Cài lên màn hình chính:** Android (Chrome): menu ⋮ → "Cài đặt ứng dụng"; iPhone (Safari): Chia sẻ → "Thêm vào MH chính". Tab **Khác** có hướng dẫn và nút cài.
+- Dùng chung backend, database và ảnh (Cloudinary) với trang `/admin`, nên mọi thay đổi hiện ở cả hai nơi và trên website.
+- Bản demo: thêm `#app` vào cuối link để xem.
+- Chưa có thông báo đẩy khi app đóng hẳn (cần thêm Web Push); hiện thông báo hoạt động khi app đang mở hoặc chạy nền.
+
 ## 4. Lưu ý quan trọng khi dùng gói miễn phí
 
 - **Ảnh/video upload từ Admin**: nếu KHÔNG cấu hình Cloudinary thì lưu trên ổ đĩa của Render, mà gói Free không giữ ổ đĩa nên ảnh mất khi service khởi động lại.

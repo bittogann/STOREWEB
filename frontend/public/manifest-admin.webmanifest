@@ -1,0 +1,16 @@
+{
+  "name": "MIDFINGER Admin",
+  "short_name": "MF Admin",
+  "description": "Quản lý đơn hàng và sản phẩm MIDFINGER",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "lang": "vi",
+  "icons": [
+    { "src": "/icons/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

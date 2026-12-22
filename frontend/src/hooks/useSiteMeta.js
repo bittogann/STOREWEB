@@ -18,7 +18,8 @@ export function useSiteMeta() {
   const desc = s.seo?.description
   const icon = s.faviconImage || s.logoImage
 
-  useEffect(() => { document.title = (title && title.trim()) || DEFAULT_TITLE }, [title])
+  const inApp = typeof location !== 'undefined' && location.pathname === '/app'
+  useEffect(() => { if (!inApp) document.title = (title && title.trim()) || DEFAULT_TITLE }, [title, inApp])
 
   useEffect(() => {
     let m = document.querySelector('meta[name="description"]')
@@ -27,6 +28,7 @@ export function useSiteMeta() {
   }, [desc])
 
   useEffect(() => {
+    if (inApp) return
     const l = getLink()
     if (icon) {
       const src = imgUrl(icon)
@@ -36,5 +38,5 @@ export function useSiteMeta() {
       l.href = DEFAULT_ICON
       if (DEFAULT_TYPE) l.setAttribute('type', DEFAULT_TYPE)
     }
-  }, [icon])
+  }, [icon, inApp])
 }

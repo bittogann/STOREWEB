@@ -13,7 +13,7 @@ export function initScroll() {
     smoothWheel: true,
     wheelMultiplier: 0.95,
     // vùng có thanh cuộn riêng thì để trình duyệt tự xử lý
-    prevent: (node) => !!node.closest?.('[data-lenis-prevent], .ad-shell, .cart-panel, .search-panel, .mf-drawer, select, textarea'),
+    prevent: (node) => !!node.closest?.('[data-lenis-prevent], .ad-shell, .ma-shell, .ma-sheet-back, .cart-panel, .search-panel, .mf-drawer, select, textarea'),
   })
   const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf) }
   requestAnimationFrame(raf)

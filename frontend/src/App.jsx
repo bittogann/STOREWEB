@@ -29,6 +29,7 @@ import TrackOrder from './pages/TrackOrder'
 import Footer from './components/Footer'
 import { useSiteMeta } from './hooks/useSiteMeta'
 import { PrivacyPolicy, Terms } from './pages/LegalPages'
+import MobileAdmin from './mobile/MobileAdmin'
 import ReturnPolicy from './pages/ReturnPolicy'
 import ShippingPolicy from './pages/ShippingPolicy'
 import SizeGuide from './pages/SizeGuide'
@@ -81,7 +82,7 @@ useEffect(() => {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
- const isAdmin = location.pathname === '/admin'
+ const isAdmin = location.pathname === '/admin' || location.pathname === '/app'
  useSiteMeta()
 
 
@@ -134,6 +135,7 @@ return (
           <Route path="/wishlist" element={<Wishlist onToast={showToast} />} />
           <Route path="/track" element={<TrackOrder />} />
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/app" element={<MobileAdmin />} />
           <Route path="/chinh-sach-doi-tra" element={<ReturnPolicy />} />
           <Route path="/van-chuyen" element={<ShippingPolicy />} />
           <Route path="/size-guide" element={<SizeGuide />} />
@@ -147,12 +149,12 @@ return (
   )
 }
 
-// Bản demo chạy trong khung nhúng nên không gõ được /admin: mở bằng cách thêm #admin vào cuối link
+// Bản demo chạy trong khung nhúng nên không gõ được /admin: mở bằng cách thêm #admin (hoặc #app cho app điện thoại) vào cuối link
 function DemoAdminHash() {
   const navigate = useNavigate()
   useEffect(() => {
     if (!import.meta.env.VITE_MOCK) return
-    const check = () => { if (window.location.hash === '#admin') navigate('/admin') }
+    const check = () => { if (window.location.hash === '#admin') navigate('/admin'); else if (window.location.hash === '#app') navigate('/app') }
     check()
     window.addEventListener('hashchange', check)
     return () => window.removeEventListener('hashchange', check)
