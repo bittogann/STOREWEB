@@ -11,7 +11,7 @@ export default function Footer() {
 
   const cols = [
     { title: 'Mua sắm', links: [['Tất cả', '/shop'], ['Áo thun', '/shop?category=Tee'], ['Áo hoodie', '/shop?category=Hoodie'], ['Quần', '/shop?category=Pants'], ['Giảm giá', '/shop?sale=1']] },
-    { title: 'Hỗ trợ', links: [['Chính sách đổi trả', '/chinh-sach-doi-tra'], ['Vận chuyển & thanh toán', '/van-chuyen'], ['Hướng dẫn chọn size', '/size-guide'], ['Tra cứu đơn hàng', '/track']] },
+    { title: 'Hỗ trợ', links: [['Chính sách đổi trả', '/chinh-sach-doi-tra'], ['Vận chuyển & thanh toán', '/van-chuyen'], ['Hướng dẫn chọn size', '/size-guide'], ['Chính sách bảo mật', '/chinh-sach-bao-mat'], ['Điều khoản sử dụng', '/dieu-khoan'], ['Tra cứu đơn hàng', '/track']] },
     { title: 'Thương hiệu', links: [['Về chúng tôi', '/about'], ['Cửa hàng & liên hệ', '/contact']] },
     { title: 'Tài khoản', links: [['Đăng nhập / Đăng ký', '/account'], ['Yêu thích', '/wishlist']] },
   ]

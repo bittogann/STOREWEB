@@ -72,9 +72,9 @@ Vercel → Settings → Domains → thêm domain, trỏ DNS theo hướng dẫn.
 
 ## 4. Lưu ý quan trọng khi dùng gói miễn phí
 
-- **Ảnh/video upload từ Admin lưu trên ổ đĩa của Render. Gói Free KHÔNG giữ ổ đĩa** — ảnh sẽ mất khi service
-  redeploy/khởi động lại. Với shop thật, hãy dùng một trong hai cách: (a) Render Disk (trả phí) gắn vào `backend/public`,
-  hoặc (b) chuyển upload sang Cloudinary/S3 (cần sửa `routes/admin.js`). Dữ liệu text (sản phẩm, đơn hàng…) nằm trên Atlas nên không mất.
+- **Ảnh/video upload từ Admin**: nếu KHÔNG cấu hình Cloudinary thì lưu trên ổ đĩa của Render, mà gói Free không giữ ổ đĩa nên ảnh mất khi service khởi động lại.
+  Để giữ lâu dài, tạo tài khoản Cloudinary (miễn phí) rồi thêm biến `CLOUDINARY_URL` (xem `backend/.env.example`) vào Environment của Render.
+  Có biến này, ảnh upload tự lên Cloudinary và thư viện Media đọc từ Cloudinary. Dữ liệu text (sản phẩm, đơn hàng…) nằm trên Atlas nên không mất.
 - Render Free "ngủ" sau ~15 phút không có truy cập; request đầu tiên sau đó mất ~30–60 giây. Dùng UptimeRobot ping `/health` mỗi 10 phút nếu muốn tránh.
 - **Không commit file `.env`** (đã có trong `.gitignore`). Nếu từng đẩy `.env` lên GitHub, hãy đổi mật khẩu MongoDB, `JWT_SECRET`, `ADMIN_PASSWORD`.
 - Mã QR thanh toán: tự tạo theo đúng số tiền đơn hàng (một mã VietQR duy nhất, quét được bằng app ngân hàng và ví điện tử), không cần ảnh QR. Đổi ngân hàng / số tài khoản trong Admin → Cài đặt → Thanh toán (mặc định nằm ở `frontend/src/data/payment.js`).

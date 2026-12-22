@@ -1,5 +1,6 @@
 // src/pages/AdminPage.jsx — Full Admin Panel
 import { useState, useEffect, useRef, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { BANKS } from '../utils/vietqr'
 import { TEXT_GROUPS, baseText } from '../i18n'
@@ -7,6 +8,7 @@ import { useSite } from '../store/siteStore'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:4000/api'
 const BASE = import.meta.env.VITE_MOCK ? '' : (import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:4000')
+const abs = (p) => (!p ? '' : /^(https?:|data:|blob:)/.test(p) ? p : `${BASE}${p}`)
 const WS_URL = import.meta.env.VITE_WS_URL || (BASE.replace(/^http/, 'ws'))
 const TOKEN_KEY = 'mf_admin_token'
 
@@ -102,44 +104,69 @@ function UploadBtn({ label, accept, onUploaded, multiple = false }) {
 function MediaPicker({ value, onSelect, accept = 'image/*,video/*', label = 'Chọn media' }) {
   const [media, setMedia] = useState([])
   const [open, setOpen] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [err, setErr] = useState('')
   const loadMedia = async () => {
-    const r = await af('/media'); const d = await r.json()
-    setMedia(Array.isArray(d) ? d : [])
+    setLoading(true); setErr('')
+    try {
+      const r = await af('/media'); const d = await r.json()
+      setMedia(Array.isArray(d) ? d : [])
+    } catch { setErr('Không tải được thư viện. Kiểm tra mạng rồi bấm Tải lại.') }
+    setLoading(false)
   }
-  const openPicker = () => { loadMedia(); setOpen(true) }
+  const openPicker = () => { setOpen(true); loadMedia() }
+  const close = () => setOpen(false)
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => { if (e.key === 'Escape') close() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
   return (
     <div>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
-        <button onClick={openPicker} style={{ ...S.btnSecondary, fontSize: 12 }}>{label}</button>
-        {value && <button onClick={() => onSelect(null)} style={{ ...S.btnDanger, fontSize: 11, padding: '4px 8px' }}><Icon name="x" size={12} stroke={2.25} /> Xoá</button>}
+        <button type="button" onClick={openPicker} style={{ ...S.btnSecondary, fontSize: 12 }}>{label}</button>
+        {value && <button type="button" onClick={() => onSelect(null)} style={{ ...S.btnDanger, fontSize: 11, padding: '4px 8px' }}><Icon name="x" size={12} stroke={2.25} /> Xoá</button>}
       </div>
       {value && (
         value.match(/\.(mp4|webm|mov)/i)
-          ? <video src={`${BASE}${value}`} style={{ width: '100%', maxHeight: 200, objectFit: 'cover', borderRadius: 6 }} controls />
-          : <img src={`${BASE}${value}`} style={{ width: '100%', maxHeight: 200, objectFit: 'cover', borderRadius: 6 }} alt="" />
+          ? <video src={abs(value)} style={{ width: '100%', maxHeight: 200, objectFit: 'cover', borderRadius: 6 }} controls />
+          : <img src={abs(value)} style={{ width: '100%', maxHeight: 200, objectFit: 'contain', background: '#f4f4f4', borderRadius: 6 }} alt="" />
       )}
-      {open && (
-        <div style={S.modalOverlay} onClick={() => setOpen(false)}>
-          <div style={{ ...S.modalBox, width: 640, maxHeight: '80vh', overflow: 'auto' }} onClick={e => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
-              <p style={S.sectionTitle}>Thư viện media</p>
-              <UploadBtn label="+ Upload mới" accept={accept} multiple onUploaded={() => loadMedia()} />
+      {open && createPortal(
+        <div style={S.modalOverlay} onClick={close}>
+          <div style={{ ...S.modalBox, width: 'min(640px, 94vw)', maxHeight: '86vh', overflow: 'auto', padding: 20, boxSizing: 'border-box' }} onClick={e => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap', position: 'sticky', top: -20, background: '#fff', padding: '4px 0 8px', zIndex: 1 }}>
+              <p style={{ ...S.sectionTitle, margin: 0 }}>Thư viện media</p>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <UploadBtn label="+ Upload mới" accept={accept} multiple onUploaded={() => loadMedia()} />
+                <button type="button" onClick={close} aria-label="Đóng" style={{ ...S.btnSecondary, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, padding: '8px 12px' }}>
+                  <Icon name="x" size={14} stroke={2.25} /> Đóng
+                </button>
+              </div>
             </div>
-            {media.length === 0 && <p style={{ color: '#aaa', textAlign: 'center', padding: 32 }}>Chưa có file nào</p>}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+            {loading && <p style={{ color: '#aaa', textAlign: 'center', padding: 32 }}>Đang tải...</p>}
+            {err && (
+              <p style={{ color: '#c0392b', textAlign: 'center', padding: 16 }}>
+                {err} <button type="button" onClick={loadMedia} style={{ ...S.btnSecondary, fontSize: 12, marginLeft: 8 }}>Tải lại</button>
+              </p>
+            )}
+            {!loading && !err && media.length === 0 && <p style={{ color: '#aaa', textAlign: 'center', padding: 32 }}>Chưa có file nào. Bấm "+ Upload mới" để thêm.</p>}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: 8 }}>
               {media.map((m, i) => (
                 <div key={i} style={{ cursor: 'pointer', border: value === m.url ? '2px solid #111' : '2px solid transparent', borderRadius: 6 }}
-                  onClick={() => { onSelect(m.url); setOpen(false) }}>
+                  onClick={() => { onSelect(m.url); close() }}>
                   {m.type === 'video'
                     ? <div style={{ background: '#111', borderRadius: 4, height: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 24 }}>▶</div>
-                    : <img src={`${BASE}${m.url}`} style={{ width: '100%', height: 80, objectFit: 'cover', borderRadius: 4 }} alt="" />
+                    : <img src={abs(m.url)} style={{ width: '100%', height: 80, objectFit: 'cover', borderRadius: 4 }} alt="" />
                   }
                   <p style={{ fontSize: 10, color: '#888', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '2px 4px' }}>{m.name}</p>
                 </div>
               ))}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )
@@ -244,7 +271,7 @@ function TabProducts() {
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {filtered.map(p => (
             <div key={p.id} onClick={() => selectProduct(p)} style={{ ...S.listRow, background: selected?.id === p.id ? '#f5f5f5' : '#fff', borderLeft: selected?.id === p.id ? '3px solid #111' : '3px solid transparent' }}>
-              {p.images?.[0] ? <img src={`${BASE}${p.images[0]}`} style={S.listThumb} alt="" /> : <div style={S.listThumbEmpty}>—</div>}
+              {p.images?.[0] ? <img src={abs(p.images[0])} style={S.listThumb} alt="" /> : <div style={S.listThumbEmpty}>—</div>}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={S.listName}>{p.name}</p>
                 <p style={S.listMeta}>{p.category} · {fmt(p.price)}₫ · Tồn: {p.stock}</p>
@@ -271,7 +298,7 @@ function TabProducts() {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
                 {form.images?.map((img, i) => (
                   <div key={i} style={{ position: 'relative' }}>
-                    <img src={`${BASE}${img}`} style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 6 }} alt="" />
+                    <img src={abs(img)} style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 6 }} alt="" />
                     <button onClick={() => deleteImg(img)} style={S.imgDel}><Icon name="x" size={10} stroke={3} /></button>
                   </div>
                 ))}
@@ -1063,9 +1090,13 @@ function TabSettings() {
   const setNested = (parent, k, v) => setF(p => ({ ...p, [parent]: { ...p[parent], [k]: v } }))
 
   const save = async () => {
-    const r = await af('/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f) })
-    const d = await r.json()
-    if (d.success) { useSite.getState().update(d.settings || f); setMsg('✓ Đã lưu!'); setTimeout(() => setMsg(''), 2000) }
+    setMsg('')
+    try {
+      const r = await af('/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f) })
+      const d = await r.json().catch(() => ({}))
+      if (r.ok && d.success) { useSite.getState().update(d.settings || f); setMsg('✓ Đã lưu!'); setTimeout(() => setMsg(''), 2500) }
+      else setMsg('✗ Lưu không được: ' + (d.error || `lỗi máy chủ (${r.status})`))
+    } catch { setMsg('✗ Không kết nối được máy chủ, chưa lưu.') }
   }
 
   if (!f) return <div style={S.empty}><p>Đang tải...</p></div>
@@ -1085,6 +1116,7 @@ function TabSettings() {
           <Field label="Chữ cạnh logo trên menu"><input value={f.logoText ?? 'MIDDLE CHIVOUS'} onChange={e => set('logoText', e.target.value)} style={S.input} placeholder="Để trống nếu chỉ muốn hiện logo" /></Field>
         </div>
         <Field label="Ảnh logo (để trống thì dùng logo mặc định)"><MediaPicker value={f.logoImage} onSelect={v => set('logoImage', v)} accept="image/*" label="Chọn ảnh logo" /></Field>
+        <Field label="Biểu tượng trên tab trình duyệt (favicon). Để trống thì dùng ảnh logo, nếu logo cũng trống thì dùng biểu tượng mặc định"><MediaPicker value={f.faviconImage} onSelect={v => set('faviconImage', v)} accept="image/*" label="Chọn biểu tượng tab" /></Field>
         <Field label="Mô tả footer"><textarea value={f.footerDesc || ''} onChange={e => set('footerDesc', e.target.value)} style={{ ...S.input, minHeight: 60 }} /></Field>
       </div>
 
@@ -1113,7 +1145,7 @@ function TabSettings() {
 
       <div style={S.card}>
         <p style={S.sectionTitle}>SEO</p>
-        <Field label="Tiêu đề trang (title)"><input value={f.seo?.title || ''} onChange={e => setNested('seo', 'title', e.target.value)} style={S.input} /></Field>
+        <Field label="Tiêu đề hiện trên tab trình duyệt (title)"><input value={f.seo?.title || ''} onChange={e => setNested('seo', 'title', e.target.value)} style={S.input} /></Field>
         <Field label="Mô tả (description)"><textarea value={f.seo?.description || ''} onChange={e => setNested('seo', 'description', e.target.value)} style={{ ...S.input, minHeight: 60 }} /></Field>
         <Field label="Từ khoá (keywords)"><input value={f.seo?.keywords || ''} onChange={e => setNested('seo', 'keywords', e.target.value)} style={S.input} /></Field>
       </div>
@@ -1297,7 +1329,7 @@ function TabMedia() {
           <div key={i} style={{ border: '1px solid #f0f0f0', borderRadius: 8, overflow: 'hidden', background: '#fff' }}>
             {m.type === 'video'
               ? <div style={{ height: 100, background: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 28 }}>▶</div>
-              : <img src={`${BASE}${m.url}`} style={{ width: '100%', height: 100, objectFit: 'cover', display: 'block' }} alt="" />
+              : <img src={abs(m.url)} style={{ width: '100%', height: 100, objectFit: 'cover', display: 'block' }} alt="" />
             }
             <div style={{ padding: '8px 10px' }}>
               <p style={{ fontSize: 11, color: '#888', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: '0 0 6px' }}>{m.name}</p>
@@ -1314,7 +1346,8 @@ function TabMedia() {
 // SHARED COMPONENTS
 // ══════════════════════════════════════════════════════════════════════
 function Field({ label, children }) {
-  return <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13, fontWeight: 500, color: '#444', marginBottom: 4 }}>{label}{children}</label>
+  // Dùng div thay cho label: label bọc nút/cửa sổ con sẽ bắn thêm click vào nút đầu tiên (làm cửa sổ chọn ảnh mở lại, không đóng được)
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13, fontWeight: 500, color: '#444', marginBottom: 4 }}><span>{label}</span>{children}</div>
 }
 function ColorPicker({ value = [], onChange }) {
   const toggle = (color) => {
@@ -1655,7 +1688,7 @@ const S = {
   btnDanger: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: '#fff', color: '#ef4444', border: '1px solid #ef4444', padding: '8px 14px', borderRadius: 8, fontWeight: 600, fontSize: 12, cursor: 'pointer' },
 
   modalOverlay: { position: 'fixed', inset: 0, background: 'rgba(20,17,13,0.45)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 },
-  modalBox: { background: '#fff', borderRadius: 16, padding: 32, width: 480, maxHeight: '90vh', overflowY: 'auto' },
+  modalBox: { background: '#fff', borderRadius: 16, padding: 32, width: 'min(480px, 94vw)', maxHeight: '90vh', overflowY: 'auto', boxSizing: 'border-box' },
 
   loginWrap: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fafafa' },
   loginBox: { width: 360, padding: 40, background: '#fff', borderRadius: 12, border: '1px solid #efefef', textAlign: 'center' },

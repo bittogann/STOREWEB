@@ -15,6 +15,7 @@ const Store = require('../models/Store');
 const Category = require('../models/Category');
 const crypto = require('crypto');
 const { getContent } = require('../utils/content');
+const cloud = require('../utils/storage');
 
 // ── Multer config ──────────────────────────────────────────────────────
 const storage = multer.diskStorage({
@@ -30,7 +31,7 @@ const storage = multer.diskStorage({
 });
 
 const upload = multer({
-  storage,
+  storage: cloud.enabled() ? multer.memoryStorage() : storage,
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     /jpeg|jpg|png|webp/i.test(path.extname(file.originalname)) ? cb(null, true) : cb(new Error('Chỉ cho phép ảnh'));
@@ -38,7 +39,7 @@ const upload = multer({
 });
 
 const uploadAny = multer({
-  storage: multer.diskStorage({
+  storage: cloud.enabled() ? multer.memoryStorage() : multer.diskStorage({
     destination: (req, file, cb) => {
       const isVideo = /mp4|webm|mov/i.test(path.extname(file.originalname));
       const dir = path.join(__dirname, `../public/${isVideo ? 'videos' : 'images'}`);
@@ -50,7 +51,7 @@ const uploadAny = multer({
       cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`);
     }
   }),
-  limits: { fileSize: 100 * 1024 * 1024 },
+  limits: { fileSize: (cloud.enabled() ? 40 : 100) * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     /\.(jpe?g|png|webp|gif|mp4|webm|mov)$/i.test(file.originalname) ? cb(null, true) : cb(new Error('Chỉ cho phép ảnh hoặc video'));
   }
@@ -168,7 +169,7 @@ router.delete('/products/:id', adminAuth, async (req, res) => {
 router.post('/products/:id/images', adminAuth, upload.array('images', 10), async (req, res) => {
   const product = await Product.findOne({ id: parseInt(req.params.id) });
   if (!product) return res.status(404).json({ error: 'Không tìm thấy' });
-  const newImgs = req.files.map(f => `/images/${f.filename}`);
+  const newImgs = await Promise.all(req.files.map(f => cloud.persist(f)));
   product.images = [...(product.images || []), ...newImgs];
   await product.save();
   res.json({ success: true, images: product.images });
@@ -178,8 +179,8 @@ router.delete('/products/:id/images', adminAuth, async (req, res) => {
   const product = await Product.findOne({ id: parseInt(req.params.id) });
   if (!product) return res.status(404).json({ error: 'Không tìm thấy' });
   const { imageUrl } = req.body;
-  const fp = path.join(__dirname, '../public/images', path.basename(imageUrl));
-  if (fs.existsSync(fp)) fs.unlinkSync(fp);
+  if (cloud.isRemote(imageUrl)) { try { await cloud.removeByUrl(imageUrl); } catch {} }
+  else { const fp = path.join(__dirname, '../public/images', path.basename(imageUrl)); if (fs.existsSync(fp)) fs.unlinkSync(fp); }
   product.images = product.images.filter(i => i !== imageUrl);
   await product.save();
   res.json({ success: true, images: product.images });
@@ -214,7 +215,7 @@ router.post('/homepage/hero/media', adminAuth, uploadAny.single('media'), async 
   const f = req.file;
   if (!f) return res.status(400).json({ error: 'Không có file' });
   const isVideo = /mp4|webm|mov/i.test(path.extname(f.originalname));
-  const url = `/${isVideo ? 'videos' : 'images'}/${f.filename}`;
+  const url = await cloud.persist(f);
 
   const doc = await getContent('homepage');
   if (isVideo) { doc.data.hero.video = url; doc.data.hero.mediaType = 'video'; }
@@ -255,7 +256,7 @@ router.post('/homepage/banner/media', adminAuth, uploadAny.single('media'), asyn
   const f = req.file;
   if (!f) return res.status(400).json({ error: 'Không có file' });
   const isVideo = /mp4|webm|mov/i.test(path.extname(f.originalname));
-  const url = `/${isVideo ? 'videos' : 'images'}/${f.filename}`;
+  const url = await cloud.persist(f);
 
   const doc = await getContent('homepage');
   if (isVideo) { doc.data.banner.video = url; doc.data.banner.mediaType = 'video'; }
@@ -418,7 +419,11 @@ router.put('/settings', adminAuth, async (req, res) => {
 // ══════════════════════════════════════════════════════════════════════
 // MEDIA LIBRARY (vẫn đọc/ghi trực tiếp ổ đĩa, không qua MongoDB)
 // ══════════════════════════════════════════════════════════════════════
-router.get('/media', adminAuth, (req, res) => {
+router.get('/media', adminAuth, async (req, res) => {
+  if (cloud.enabled()) {
+    try { return res.json(await cloud.list()); }
+    catch (e) { return res.status(502).json({ error: 'Không đọc được Cloudinary: ' + e.message }); }
+  }
   const imgDir = path.join(__dirname, '../public/images');
   const vidDir = path.join(__dirname, '../public/videos');
   const images = fs.existsSync(imgDir) ? fs.readdirSync(imgDir).map(f => ({ url: `/images/${f}`, type: 'image', name: f })) : [];
@@ -426,16 +431,20 @@ router.get('/media', adminAuth, (req, res) => {
   res.json([...images, ...videos]);
 });
 
-router.post('/media/upload', adminAuth, uploadAny.array('files', 20), (req, res) => {
-  const files = req.files.map(f => {
-    const isVideo = /mp4|webm|mov/i.test(path.extname(f.originalname));
-    return { url: `/${isVideo ? 'videos' : 'images'}/${f.filename}`, type: isVideo ? 'video' : 'image', name: f.filename };
-  });
-  res.json({ success: true, files });
+router.post('/media/upload', adminAuth, uploadAny.array('files', 20), async (req, res) => {
+  try {
+    const files = [];
+    for (const f of req.files || []) {
+      const isVideo = /mp4|webm|mov/i.test(path.extname(f.originalname));
+      files.push({ url: await cloud.persist(f), type: isVideo ? 'video' : 'image', name: f.filename || f.originalname });
+    }
+    res.json({ success: true, files });
+  } catch (e) { res.status(502).json({ error: 'Upload không được: ' + e.message }); }
 });
 
-router.delete('/media', adminAuth, (req, res) => {
+router.delete('/media', adminAuth, async (req, res) => {
   const { url } = req.body;
+  if (cloud.isRemote(url)) { try { await cloud.removeByUrl(url); } catch {} return res.json({ success: true }); }
   if (typeof url !== 'string' || !/^\/(images|videos)\/[^/\\]+$/.test(url)) return res.status(400).json({ error: 'URL không hợp lệ' });
   const fp = path.join(__dirname, `../public${url}`);
   if (fs.existsSync(fp)) fs.unlinkSync(fp);

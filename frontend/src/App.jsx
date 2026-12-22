@@ -27,6 +27,8 @@ import Wishlist from './pages/Wishlist'
 import AdminPage from './pages/AdminPage'
 import TrackOrder from './pages/TrackOrder'
 import Footer from './components/Footer'
+import { useSiteMeta } from './hooks/useSiteMeta'
+import { PrivacyPolicy, Terms } from './pages/LegalPages'
 import ReturnPolicy from './pages/ReturnPolicy'
 import ShippingPolicy from './pages/ShippingPolicy'
 import SizeGuide from './pages/SizeGuide'
@@ -80,6 +82,7 @@ useEffect(() => {
   }, [])
 
  const isAdmin = location.pathname === '/admin'
+ useSiteMeta()
 
 
 return (
@@ -134,6 +137,8 @@ return (
           <Route path="/chinh-sach-doi-tra" element={<ReturnPolicy />} />
           <Route path="/van-chuyen" element={<ShippingPolicy />} />
           <Route path="/size-guide" element={<SizeGuide />} />
+          <Route path="/chinh-sach-bao-mat" element={<PrivacyPolicy />} />
+          <Route path="/dieu-khoan" element={<Terms />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         {!isAdmin && location.pathname !== '/' && <Footer />}
