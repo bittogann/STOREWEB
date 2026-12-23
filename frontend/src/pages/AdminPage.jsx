@@ -414,19 +414,20 @@ function TabHomepage() {
   if (!hp) return <div style={S.empty}><p>Đang tải...</p></div>
 
   const sections = [
-    { key: 'hero', label: 'Hero', icon: 'image' },
-    { key: 'marquee', label: 'Marquee', icon: 'film' },
-    { key: 'banner', label: 'Banner', icon: 'banner' },
-    { key: 'about', label: 'About', icon: 'info' },
+    { key: 'hero', label: 'Trang chủ', sub: 'Nền và nút', icon: 'home' },
+    { key: 'about', label: 'Giới thiệu', sub: 'Trang Giới thiệu', icon: 'info' },
+    { key: 'marquee', label: 'Dòng chữ chạy', sub: 'Trang Giới thiệu', icon: 'film' },
+    { key: 'banner', label: 'Banner', sub: 'Trang Giới thiệu', icon: 'banner' },
   ]
 
   return (
     <div style={S.tabLayout}>
       <div style={{ ...S.tabSidebar, width: 200 }}>
-        <p style={{ padding: '16px 16px 8px', fontWeight: 700, fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#888' }}>Sections</p>
+        <p style={{ padding: '16px 16px 8px', fontWeight: 700, fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#888' }}>Nội dung</p>
         {sections.map(s => (
           <div key={s.key} onClick={() => setSection(s.key)} style={{ padding: '10px 16px', cursor: 'pointer', background: section === s.key ? '#f5f5f5' : 'transparent', borderLeft: section === s.key ? '3px solid #111' : '3px solid transparent', fontSize: 13, fontWeight: section === s.key ? 700 : 400 }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name={s.icon} size={16} />{s.label}</span>
+            <span style={{ display: 'block', fontSize: 11, color: '#999', fontWeight: 400, margin: '2px 0 0 24px' }}>{s.sub}</span>
           </div>
         ))}
       </div>
@@ -434,32 +435,10 @@ function TabHomepage() {
         <Msg msg={msg} />
 
         {section === 'hero' && <HeroEditor data={hp.hero} onSave={d => save('hero', d)} />}
+        {section === 'about' && <AboutEditor data={hp.about} onSave={d => save('about', d)} />}
         {section === 'marquee' && <MarqueeEditor data={hp.marquee} onSave={d => save('marquee', d)} />}
         {section === 'banner' && <BannerEditor data={hp.banner} onSave={d => save('banner', d)} />}
-        {section === 'about' && <AboutEditor data={hp.about} onSave={d => save('about', d)} />}
       </div>
-    </div>
-  )
-}
-
-function TickerEditor({ data, onSave }) {
-  const [items, setItems] = useState([...data.items])
-  const [enabled, setEnabled] = useState(data.enabled)
-  return (
-    <div style={{ maxWidth: 600 }}>
-      <SectionHeader title="Ticker — Thanh chạy trên cùng" />
-      <div style={S.card}>
-        <label style={S.checkLabel}><input type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} /> Hiển thị ticker</label>
-        <p style={{ ...S.sectionTitle, marginTop: 16 }}>Các dòng chữ (kéo để sắp xếp)</p>
-        {items.map((item, i) => (
-          <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-            <input value={item} onChange={e => { const n = [...items]; n[i] = e.target.value; setItems(n) }} style={{ ...S.input, marginBottom: 0, flex: 1 }} />
-            <button onClick={() => setItems(items.filter((_, j) => j !== i))} style={{ ...S.btnDanger, padding: '8px 12px' }}><Icon name="x" size={14} stroke={2.25} /></button>
-          </div>
-        ))}
-        <button onClick={() => setItems([...items, 'Nội dung mới'])} style={{ ...S.btnSecondary, fontSize: 12, marginTop: 4 }}>+ Thêm dòng</button>
-      </div>
-      <button onClick={() => onSave({ enabled, items })} style={S.btnPrimary}>Lưu</button>
     </div>
   )
 }
@@ -469,30 +448,25 @@ function HeroEditor({ data, onSave }) {
   const set = (k, v) => setF(p => ({ ...p, [k]: v }))
   return (
     <div style={{ maxWidth: 600 }}>
-      <SectionHeader title="Hero — Phần đầu trang chủ" />
+      <SectionHeader title="Trang chủ — nền và nút" />
+      <p style={S.help}>Trang chủ chỉ có một màn hình và một nút. Bạn chọn nền (trơn, ảnh hoặc video) và chữ trên nút.</p>
       <div style={S.card}>
-        <p style={S.sectionTitle}>Nội dung chữ</p>
-        <Field label="Eyebrow (dòng nhỏ trên tiêu đề)"><input value={f.eyebrow || ''} onChange={e => set('eyebrow', e.target.value)} style={S.input} /></Field>
-        <Field label="Tiêu đề chính (dùng \n để xuống dòng)"><textarea value={f.title || ''} onChange={e => set('title', e.target.value)} style={{ ...S.input, minHeight: 80, fontFamily: 'var(--font-body)' }} /></Field>
-        <Field label="Mô tả phụ"><textarea value={f.subtitle || ''} onChange={e => set('subtitle', e.target.value)} style={{ ...S.input, minHeight: 60 }} /></Field>
-        <div style={S.grid2}>
-          <Field label="Nút chính"><input value={f.btnPrimary || ''} onChange={e => set('btnPrimary', e.target.value)} style={S.input} /></Field>
-          <Field label="Nút phụ"><input value={f.btnSecondary || ''} onChange={e => set('btnSecondary', e.target.value)} style={S.input} /></Field>
-        </div>
+        <p style={S.sectionTitle}>Nút bấm</p>
+        <Field label="Chữ trên nút (dẫn tới trang cửa hàng)"><input value={f.btnPrimary || ''} onChange={e => set('btnPrimary', e.target.value)} style={S.input} placeholder="Mua sắm ngay" /></Field>
       </div>
       <div style={S.card}>
-        <p style={S.sectionTitle}>Media (ảnh hoặc video bên phải)</p>
+        <p style={S.sectionTitle}>Nền trang chủ</p>
         <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
           {['default', 'image', 'video'].map(t => (
             <button key={t} onClick={() => set('mediaType', t)} style={{ ...S.sizeBtn, background: f.mediaType === t ? '#111' : '#f0f0f0', color: f.mediaType === t ? '#fff' : '#111' }}>
-              {t === 'default' ? 'Mặc định (SVG)' : t === 'image' ? 'Ảnh' : 'Video'}
+              {t === 'default' ? 'Nền trơn' : t === 'image' ? 'Ảnh' : 'Video'}
             </button>
           ))}
         </div>
-        {f.mediaType === 'image' && <MediaPicker value={f.image} onSelect={v => set('image', v)} accept="image/*" label="Chọn ảnh hero" />}
-        {f.mediaType === 'video' && <MediaPicker value={f.video} onSelect={v => set('video', v)} accept="video/*" label="Chọn video hero" />}
+        {f.mediaType === 'image' && <MediaPicker value={f.image} onSelect={v => set('image', v)} accept="image/*" label="Chọn ảnh nền" />}
+        {f.mediaType === 'video' && <MediaPicker value={f.video} onSelect={v => set('video', v)} accept="video/*" label="Chọn video nền" />}
       </div>
-      <button onClick={() => onSave(f)} style={S.btnPrimary}>Lưu Hero</button>
+      <button onClick={() => onSave(f)} style={S.btnPrimary}>Lưu trang chủ</button>
     </div>
   )
 }
@@ -501,9 +475,10 @@ function MarqueeEditor({ data, onSave }) {
   const [f, setF] = useState({ ...data, row1: [...data.row1], row2: [...data.row2] })
   return (
     <div style={{ maxWidth: 600 }}>
-      <SectionHeader title="Marquee — Dòng chữ chạy giữa trang" />
+      <SectionHeader title="Dòng chữ chạy" />
       <div style={S.card}>
-        <label style={S.checkLabel}><input type="checkbox" checked={f.enabled} onChange={e => setF(p => ({ ...p, enabled: e.target.checked }))} /> Hiển thị marquee</label>
+        <p style={S.help}>Hiện ở trang Giới thiệu, hai hàng chữ chạy ngang.</p>
+        <label style={S.checkLabel}><input type="checkbox" checked={f.enabled} onChange={e => setF(p => ({ ...p, enabled: e.target.checked }))} /> Hiển thị dòng chữ chạy</label>
         <p style={{ ...S.sectionTitle, marginTop: 16 }}>Hàng 1 (chạy phải)</p>
         {f.row1.map((item, i) => (
           <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
@@ -521,7 +496,7 @@ function MarqueeEditor({ data, onSave }) {
         ))}
         <button onClick={() => setF(p => ({ ...p, row2: [...p.row2, 'Nội dung mới'] }))} style={{ ...S.btnSecondary, fontSize: 12 }}>+ Thêm</button>
       </div>
-      <button onClick={() => onSave(f)} style={S.btnPrimary}>Lưu Marquee</button>
+      <button onClick={() => onSave(f)} style={S.btnPrimary}>Lưu dòng chữ chạy</button>
     </div>
   )
 }
@@ -531,12 +506,13 @@ function BannerEditor({ data, onSave }) {
   const set = (k, v) => setF(p => ({ ...p, [k]: v }))
   return (
     <div style={{ maxWidth: 600 }}>
-      <SectionHeader title="Banner — Thêm banner giữa trang" />
+      <SectionHeader title="Banner" />
       <div style={S.card}>
+        <p style={S.help}>Hiện ở trang Giới thiệu, ngay dưới phần giới thiệu thương hiệu.</p>
         <label style={S.checkLabel}><input type="checkbox" checked={f.enabled} onChange={e => set('enabled', e.target.checked)} /> Hiển thị banner</label>
         <div style={{ marginTop: 16 }}>
           <Field label="Tiêu đề"><input value={f.title || ''} onChange={e => set('title', e.target.value)} style={S.input} /></Field>
-          <Field label="Phụ đề"><input value={f.subtitle || ''} onChange={e => set('subtitle', e.target.value)} style={S.input} /></Field>
+          <Field label="Mô tả"><input value={f.desc ?? f.subtitle ?? ''} onChange={e => set('desc', e.target.value)} style={S.input} /></Field>
           <div style={S.grid2}>
             <Field label="Text nút"><input value={f.btnText || ''} onChange={e => set('btnText', e.target.value)} style={S.input} /></Field>
             <Field label="Link nút"><input value={f.btnLink || ''} onChange={e => set('btnLink', e.target.value)} style={S.input} /></Field>
@@ -563,7 +539,8 @@ function AboutEditor({ data, onSave }) {
   const set = (k, v) => setF(p => ({ ...p, [k]: v }))
   return (
     <div style={{ maxWidth: 600 }}>
-      <SectionHeader title="About — Giới thiệu thương hiệu" />
+      <SectionHeader title="Giới thiệu thương hiệu" />
+      <p style={S.help}>Nội dung chính của trang Giới thiệu.</p>
       <div style={S.card}>
         <Field label="Eyebrow"><input value={f.eyebrow || ''} onChange={e => set('eyebrow', e.target.value)} style={S.input} /></Field>
         <Field label="Tiêu đề (dùng \n để xuống dòng)"><input value={f.title || ''} onChange={e => set('title', e.target.value)} style={S.input} /></Field>
@@ -578,29 +555,7 @@ function AboutEditor({ data, onSave }) {
         ))}
         <button onClick={() => set('stats', [...f.stats, { num: '', label: '' }])} style={{ ...S.btnSecondary, fontSize: 12 }}>+ Thêm số liệu</button>
       </div>
-      <button onClick={() => onSave(f)} style={S.btnPrimary}>Lưu About</button>
-    </div>
-  )
-}
-
-function CountdownEditor({ data, onSave }) {
-  const [f, setF] = useState({ ...data })
-  const set = (k, v) => setF(p => ({ ...p, [k]: v }))
-  const dateVal = f.targetDate ? new Date(f.targetDate).toISOString().slice(0, 16) : ''
-  return (
-    <div style={{ maxWidth: 600 }}>
-      <SectionHeader title="Countdown — Đếm ngược ra mắt" />
-      <div style={S.card}>
-        <label style={S.checkLabel}><input type="checkbox" checked={f.enabled} onChange={e => set('enabled', e.target.checked)} /> Hiển thị countdown</label>
-        <div style={{ marginTop: 16 }}>
-          <Field label="Tiêu đề (dùng \n để xuống dòng)"><textarea value={f.title || ''} onChange={e => set('title', e.target.value)} style={{ ...S.input, minHeight: 60 }} /></Field>
-          <Field label="Mô tả"><textarea value={f.desc || ''} onChange={e => set('desc', e.target.value)} style={{ ...S.input, minHeight: 60 }} /></Field>
-          <Field label="Ngày giờ kết thúc đếm ngược">
-            <input type="datetime-local" value={dateVal} onChange={e => set('targetDate', new Date(e.target.value).toISOString())} style={S.input} />
-          </Field>
-        </div>
-      </div>
-      <button onClick={() => onSave(f)} style={S.btnPrimary}>Lưu Countdown</button>
+      <button onClick={() => onSave(f)} style={S.btnPrimary}>Lưu giới thiệu</button>
     </div>
   )
 }
@@ -1082,20 +1037,38 @@ function TabOrders() {
 // ══════════════════════════════════════════════════════════════════════
 // TAB: CÀI ĐẶT
 // ══════════════════════════════════════════════════════════════════════
+const SET_PARTS = [
+  { key: 'brand', label: 'Thương hiệu' },
+  { key: 'pay', label: 'Thanh toán & giao hàng' },
+  { key: 'social', label: 'Mạng xã hội' },
+  { key: 'seo', label: 'SEO' },
+]
+
 function TabSettings() {
   const [f, setF] = useState(null)
+  const [orig, setOrig] = useState('')
+  const [part, setPart] = useState('brand')
   const [msg, setMsg] = useState('')
 
-  useEffect(() => { af('/settings').then(r => r.json()).then(d => setF(d)) }, [])
+  useEffect(() => { af('/settings').then(r => r.json()).then(d => { setF(d); setOrig(JSON.stringify(d)) }) }, [])
   const set = (k, v) => setF(p => ({ ...p, [k]: v }))
   const setNested = (parent, k, v) => setF(p => ({ ...p, [parent]: { ...p[parent], [k]: v } }))
+  const dirty = f && JSON.stringify(f) !== orig
+
+  // cảnh báo khi rời trang mà chưa lưu
+  useEffect(() => {
+    if (!dirty) return
+    const h = (e) => { e.preventDefault(); e.returnValue = '' }
+    window.addEventListener('beforeunload', h)
+    return () => window.removeEventListener('beforeunload', h)
+  }, [dirty])
 
   const save = async () => {
     setMsg('')
     try {
       const r = await af('/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f) })
       const d = await r.json().catch(() => ({}))
-      if (r.ok && d.success) { useSite.getState().update(d.settings || f); setMsg('✓ Đã lưu!'); setTimeout(() => setMsg(''), 2500) }
+      if (r.ok && d.success) { useSite.getState().update(d.settings || f); setOrig(JSON.stringify(f)); setMsg('✓ Đã lưu!'); setTimeout(() => setMsg(''), 2500) }
       else setMsg('✗ Lưu không được: ' + (d.error || `lỗi máy chủ (${r.status})`))
     } catch { setMsg('✗ Không kết nối được máy chủ, chưa lưu.') }
   }
@@ -1104,54 +1077,74 @@ function TabSettings() {
 
   return (
     <div style={{ maxWidth: 700 }}>
-      <h2 style={{ margin: '0 0 24px', fontSize: 20, fontWeight: 800 }}>Cài đặt chung</h2>
-      <Msg msg={msg} />
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 20 }}>
+        {SET_PARTS.map(p => (
+          <button key={p.key} onClick={() => setPart(p.key)} style={{ ...S.sizeBtn, padding: '8px 14px', fontSize: 13, background: part === p.key ? '#111' : '#f0f0f0', color: part === p.key ? '#fff' : '#111' }}>{p.label}</button>
+        ))}
+      </div>
 
-      <div style={S.card}>
-        <p style={S.sectionTitle}>Thương hiệu</p>
-        <div style={S.grid2}>
-          <Field label="Tên thương hiệu"><input value={f.brandName || ''} onChange={e => set('brandName', e.target.value)} style={S.input} /></Field>
-          <Field label="Slogan"><input value={f.slogan || ''} onChange={e => set('slogan', e.target.value)} style={S.input} /></Field>
-          <Field label="Năm thành lập"><input value={f.estYear || ''} onChange={e => set('estYear', e.target.value)} style={S.input} /></Field>
-          <Field label="Giá free ship (₫)"><input type="number" value={f.freeShipThreshold || ''} onChange={e => set('freeShipThreshold', Number(e.target.value))} style={S.input} /></Field>
-          <Field label="Chữ cạnh logo trên menu"><input value={f.logoText ?? 'MIDDLE CHIVOUS'} onChange={e => set('logoText', e.target.value)} style={S.input} placeholder="Để trống nếu chỉ muốn hiện logo" /></Field>
+      {part === 'brand' && (
+        <div style={S.card}>
+          <p style={S.sectionTitle}>Thương hiệu</p>
+          <div style={S.grid2}>
+            <Field label="Tên thương hiệu"><input value={f.brandName || ''} onChange={e => set('brandName', e.target.value)} style={S.input} /></Field>
+            <Field label="Slogan"><input value={f.slogan || ''} onChange={e => set('slogan', e.target.value)} style={S.input} /></Field>
+            <Field label="Năm thành lập"><input value={f.estYear || ''} onChange={e => set('estYear', e.target.value)} style={S.input} /></Field>
+            <Field label="Chữ cạnh logo trên menu"><input value={f.logoText ?? 'MIDFINGER'} onChange={e => set('logoText', e.target.value)} style={S.input} placeholder="Để trống nếu chỉ muốn hiện logo" /></Field>
+          </div>
+          <Field label="Ảnh logo (để trống thì dùng logo mặc định)"><MediaPicker value={f.logoImage} onSelect={v => set('logoImage', v)} accept="image/*" label="Chọn ảnh logo" /></Field>
+          <Field label="Biểu tượng trên tab trình duyệt (favicon). Để trống thì dùng ảnh logo"><MediaPicker value={f.faviconImage} onSelect={v => set('faviconImage', v)} accept="image/*" label="Chọn biểu tượng tab" /></Field>
+          <Field label="Mô tả cuối trang (footer)"><textarea value={f.footerDesc || ''} onChange={e => set('footerDesc', e.target.value)} style={{ ...S.input, minHeight: 60 }} /></Field>
         </div>
-        <Field label="Ảnh logo (để trống thì dùng logo mặc định)"><MediaPicker value={f.logoImage} onSelect={v => set('logoImage', v)} accept="image/*" label="Chọn ảnh logo" /></Field>
-        <Field label="Biểu tượng trên tab trình duyệt (favicon). Để trống thì dùng ảnh logo, nếu logo cũng trống thì dùng biểu tượng mặc định"><MediaPicker value={f.faviconImage} onSelect={v => set('faviconImage', v)} accept="image/*" label="Chọn biểu tượng tab" /></Field>
-        <Field label="Mô tả footer"><textarea value={f.footerDesc || ''} onChange={e => set('footerDesc', e.target.value)} style={{ ...S.input, minHeight: 60 }} /></Field>
-      </div>
+      )}
 
-      <div style={S.card}>
-        <p style={S.sectionTitle}>Thanh toán (mã QR tự tạo theo số tiền đơn hàng)</p>
-        <div style={S.grid2}>
-          <Field label="Ngân hàng nhận tiền">
-            <select value={f.payment?.bankBin || '970436'} onChange={e => { const b = BANKS.find(x => x[1] === e.target.value); setNested('payment', 'bankBin', e.target.value); setNested('payment', 'bankName', b ? b[0] : '') }} style={S.input}>
-              {BANKS.map(([n, bin]) => <option key={bin} value={bin}>{n}</option>)}
-            </select>
-          </Field>
-          <Field label="Số tài khoản"><input value={f.payment?.accountNo || ''} onChange={e => setNested('payment', 'accountNo', e.target.value.replace(/\D/g, ''))} style={S.input} inputMode="numeric" /></Field>
-          <Field label="Tên chủ tài khoản (in hoa, không dấu)"><input value={f.payment?.accountName || ''} onChange={e => setNested('payment', 'accountName', e.target.value.toUpperCase())} style={S.input} /></Field>
+      {part === 'pay' && (
+        <>
+          <div style={S.card}>
+            <p style={S.sectionTitle}>Thanh toán (mã QR tự tạo theo số tiền đơn hàng)</p>
+            <div style={S.grid2}>
+              <Field label="Ngân hàng nhận tiền">
+                <select value={f.payment?.bankBin || '970436'} onChange={e => { const b = BANKS.find(x => x[1] === e.target.value); setNested('payment', 'bankBin', e.target.value); setNested('payment', 'bankName', b ? b[0] : '') }} style={S.input}>
+                  {BANKS.map(([n, bin]) => <option key={bin} value={bin}>{n}</option>)}
+                </select>
+              </Field>
+              <Field label="Số tài khoản"><input value={f.payment?.accountNo || ''} onChange={e => setNested('payment', 'accountNo', e.target.value.replace(/\D/g, ''))} style={S.input} inputMode="numeric" /></Field>
+              <Field label="Tên chủ tài khoản (in hoa, không dấu)"><input value={f.payment?.accountName || ''} onChange={e => setNested('payment', 'accountName', e.target.value.toUpperCase())} style={S.input} /></Field>
+            </div>
+            <p style={{ fontSize: 12, color: '#888', margin: '4px 0 0' }}>Khách chọn chuyển khoản / QR sẽ thấy một mã QR đúng số tiền, nội dung chuyển khoản là tên khách.</p>
+          </div>
+          <div style={S.card}>
+            <p style={S.sectionTitle}>Giao hàng</p>
+            <Field label="Đơn từ bao nhiêu thì miễn phí ship (₫)"><input type="number" value={f.freeShipThreshold || ''} onChange={e => set('freeShipThreshold', Number(e.target.value))} style={{ ...S.input, maxWidth: 260 }} /></Field>
+          </div>
+        </>
+      )}
+
+      {part === 'social' && (
+        <div style={S.card}>
+          <p style={S.sectionTitle}>Mạng xã hội</p>
+          <p style={{ fontSize: 12, color: '#888', margin: '0 0 12px' }}>Dán link đầy đủ (bắt đầu bằng https://). Để trống thì không hiện.</p>
+          <div style={S.grid2}>
+            <Field label="Instagram"><input value={f.social?.instagram || ''} onChange={e => setNested('social', 'instagram', e.target.value)} style={S.input} /></Field>
+            <Field label="TikTok"><input value={f.social?.tiktok || ''} onChange={e => setNested('social', 'tiktok', e.target.value)} style={S.input} /></Field>
+            <Field label="Facebook"><input value={f.social?.facebook || ''} onChange={e => setNested('social', 'facebook', e.target.value)} style={S.input} /></Field>
+          </div>
         </div>
-        <p style={{ fontSize: 12, color: '#888', margin: '4px 0 0' }}>Để trống thì dùng thông tin mặc định. Khách chọn chuyển khoản / QR sẽ thấy một mã QR đúng số tiền, nội dung là mã đơn.</p>
-      </div>
+      )}
 
-      <div style={S.card}>
-        <p style={S.sectionTitle}>Mạng xã hội</p>
-        <div style={S.grid2}>
-          <Field label="Instagram"><input value={f.social?.instagram || ''} onChange={e => setNested('social', 'instagram', e.target.value)} style={S.input} /></Field>
-          <Field label="TikTok"><input value={f.social?.tiktok || ''} onChange={e => setNested('social', 'tiktok', e.target.value)} style={S.input} /></Field>
-          <Field label="Facebook"><input value={f.social?.facebook || ''} onChange={e => setNested('social', 'facebook', e.target.value)} style={S.input} /></Field>
+      {part === 'seo' && (
+        <div style={S.card}>
+          <p style={S.sectionTitle}>SEO (hiện trên Google và tab trình duyệt)</p>
+          <Field label="Tiêu đề trang (title)"><input value={f.seo?.title || ''} onChange={e => setNested('seo', 'title', e.target.value)} style={S.input} /></Field>
+          <Field label="Mô tả ngắn (description)"><textarea value={f.seo?.description || ''} onChange={e => setNested('seo', 'description', e.target.value)} style={{ ...S.input, minHeight: 60 }} /></Field>
+          <Field label="Từ khoá (keywords)"><input value={f.seo?.keywords || ''} onChange={e => setNested('seo', 'keywords', e.target.value)} style={S.input} /></Field>
         </div>
-      </div>
+      )}
 
-      <div style={S.card}>
-        <p style={S.sectionTitle}>SEO</p>
-        <Field label="Tiêu đề hiện trên tab trình duyệt (title)"><input value={f.seo?.title || ''} onChange={e => setNested('seo', 'title', e.target.value)} style={S.input} /></Field>
-        <Field label="Mô tả (description)"><textarea value={f.seo?.description || ''} onChange={e => setNested('seo', 'description', e.target.value)} style={{ ...S.input, minHeight: 60 }} /></Field>
-        <Field label="Từ khoá (keywords)"><input value={f.seo?.keywords || ''} onChange={e => setNested('seo', 'keywords', e.target.value)} style={S.input} /></Field>
+      <div style={{ position: 'sticky', bottom: -32, margin: '8px -32px -32px', padding: '12px 32px', background: '#f6f5f2', borderTop: '1px solid #e6e4df', display: 'flex', alignItems: 'center', gap: 14, zIndex: 5 }}>
+        <button onClick={save} disabled={!dirty} style={{ ...S.btnPrimary, opacity: dirty ? 1 : 0.4, cursor: dirty ? 'pointer' : 'default' }}>Lưu cài đặt</button>
+        {msg ? <Msg msg={msg} /> : <span style={{ fontSize: 13, color: dirty ? '#b45309' : '#888' }}>{dirty ? 'Có thay đổi chưa lưu' : 'Đã lưu, chưa có thay đổi'}</span>}
       </div>
-
-      <button onClick={save} style={S.btnPrimary}>Lưu cài đặt</button>
     </div>
   )
 }
@@ -1496,22 +1489,22 @@ const ADMIN_CSS = `
 
 const NAV = [
   { group: 'Tổng quan', items: [
-    { key: 'dashboard', label: 'Dashboard', icon: 'dashboard', hint: 'Doanh thu, đơn hàng và khách mới' },
+    { key: 'dashboard', label: 'Tổng quan', icon: 'dashboard', hint: 'Doanh thu, đơn hàng và khách mới' },
   ] },
   { group: 'Bán hàng', items: [
+    { key: 'orders', label: 'Đơn hàng', icon: 'clipboard', hint: 'Xem đơn và cập nhật trạng thái' },
     { key: 'products', label: 'Sản phẩm', icon: 'box', hint: 'Thêm, sửa giá, tồn kho và ảnh sản phẩm' },
     { key: 'categories', label: 'Danh mục', icon: 'layers', hint: 'Nhóm sản phẩm hiển thị ở cửa hàng' },
-    { key: 'orders', label: 'Đơn hàng', icon: 'clipboard', hint: 'Xem đơn và cập nhật trạng thái' },
     { key: 'discounts', label: 'Mã giảm giá', icon: 'percent', hint: 'Tạo và quản lý mã khuyến mãi' },
   ] },
-  { group: 'Nội dung', items: [
-    { key: 'homepage', label: 'Trang chủ', icon: 'home', hint: 'Hero, banner, marquee và giới thiệu' },
+  { group: 'Giao diện website', items: [
+    { key: 'homepage', label: 'Trang chủ & Giới thiệu', icon: 'home', hint: 'Nền trang chủ, trang Giới thiệu, dòng chữ chạy, banner' },
     { key: 'texts', label: 'Văn bản & dịch', icon: 'type', hint: 'Sửa mọi chữ trên website, tiếng Việt và tiếng Anh' },
-    { key: 'stores', label: 'Cửa hàng', icon: 'store', hint: 'Địa chỉ và giờ mở cửa' },
-    { key: 'media', label: 'Media', icon: 'image', hint: 'Thư viện ảnh và video đã tải lên' },
+    { key: 'media', label: 'Thư viện ảnh', icon: 'image', hint: 'Ảnh và video đã tải lên' },
   ] },
-  { group: 'Hệ thống', items: [
-    { key: 'settings', label: 'Cài đặt', icon: 'sliders', hint: 'Thông tin thương hiệu, freeship, SEO' },
+  { group: 'Cài đặt', items: [
+    { key: 'settings', label: 'Thông tin chung', icon: 'sliders', hint: 'Thương hiệu, thanh toán, mạng xã hội, SEO' },
+    { key: 'stores', label: 'Cửa hàng', icon: 'store', hint: 'Địa chỉ và giờ mở cửa' },
   ] },
 ]
 const TABS = NAV.flatMap(g => g.items)
@@ -1690,6 +1683,7 @@ const S = {
   imgDel: { position: 'absolute', top: -6, right: -6, width: 18, height: 18, borderRadius: '50%', background: '#ef4444', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' },
   imgAdd: { width: 80, height: 80, border: '2px dashed #ddd', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 11, color: '#aaa', fontWeight: 600, textAlign: 'center' },
 
+  help: { fontSize: 13, color: '#777', lineHeight: 1.5, margin: '-8px 0 16px' },
   btnPrimary: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: '#111', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: 8, fontWeight: 700, fontSize: 13, cursor: 'pointer', letterSpacing: '0.04em' },
   btnSecondary: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: '#f0f0f0', color: '#333', border: 'none', padding: '10px 16px', borderRadius: 8, fontWeight: 600, fontSize: 13, cursor: 'pointer' },
   btnDanger: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: '#fff', color: '#ef4444', border: '1px solid #ef4444', padding: '8px 14px', borderRadius: 8, fontWeight: 600, fontSize: 12, cursor: 'pointer' },

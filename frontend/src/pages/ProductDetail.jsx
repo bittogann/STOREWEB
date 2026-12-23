@@ -134,7 +134,7 @@ export default function ProductDetail({ onToast, onCartOpen }) {
 
         {/* INFO */}
         <div className="pd-info">
-          <div className="pd-brand">MIDDLE CHIVOUS / {t(product.category)}</div>
+          <div className="pd-brand">MIDFINGER / {t(product.category)}</div>
           <h1 className="pd-title">{product.name}</h1>
           <div className="pd-price-row">
             <span className="pd-price">{fmt(product.price)}</span>

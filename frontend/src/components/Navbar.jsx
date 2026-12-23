@@ -50,7 +50,7 @@ export default function Navbar({ onCartOpen, onSearchOpen }) {
   const { lang, setLang } = useLang()
   const t = useT()
   const site = useSite((x) => x.settings)
-  const logoText = site.logoText ?? 'MIDDLE CHIVOUS'
+  const logoText = site.logoText ?? 'MIDFINGER'
   const logoSrc = site.logoImage ? imgUrl(site.logoImage) : LOGO_SRC
 
   useEffect(() => { setMenuOpen(false) }, [location])
