@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { BANKS } from '../utils/vietqr'
 import { TEXT_GROUPS, baseText } from '../i18n'
 import { useSite } from '../store/siteStore'
+import { useStorageStatus, STORAGE_WARN } from '../utils/storageStatus'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:4000/api'
 const BASE = import.meta.env.VITE_MOCK ? '' : (import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:4000')
@@ -1516,6 +1517,7 @@ const NAV = [
 const TABS = NAV.flatMap(g => g.items)
 
 export default function AdminPage() {
+  const storage = useStorageStatus()
   const [tab, setTab] = useState('dashboard')
   const [adminToken, setAdminToken] = useState(() => {
     const authToken = localStorage.getItem('mf_token')
@@ -1638,6 +1640,11 @@ export default function AdminPage() {
           </div>
         </header>
 
+        {storage === 'disk' && (
+          <div role="alert" style={{ background: '#fff3cd', borderBottom: '1px solid #e6cf7a', color: '#5c4400', padding: '10px 32px', fontSize: 13, lineHeight: 1.5 }}>
+            <b>Cảnh báo:</b> {STORAGE_WARN}
+          </div>
+        )}
         <div className="ad-content" style={S.content}>
           {tab === 'dashboard' && <TabDashboard />}
           {tab === 'products' && <TabProducts />}

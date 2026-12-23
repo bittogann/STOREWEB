@@ -11,6 +11,16 @@ import './styles/global.css'
 import './styles/pages.css'
 import './styles/glass.css'
 
+// Ảnh bị lỗi (file không còn trên máy chủ) → ẩn icon ảnh vỡ, hiện ô xám thay thế
+document.addEventListener('error', (e) => {
+  const el = e.target
+  if (el && el.tagName === 'IMG' && !el.dataset.broken) {
+    el.dataset.broken = '1'
+    el.style.visibility = 'hidden'
+    if (el.parentElement) el.parentElement.style.backgroundColor ||= '#efefef'
+  }
+}, true)
+
 function start() {
   if (import.meta.env.VITE_MOCK) installMockAdmin()
   ReactDOM.createRoot(document.getElementById('root')).render(

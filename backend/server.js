@@ -50,7 +50,7 @@ app.use('/api/orders', rateLimit({ windowMs: 15 * 60 * 1000, max: 120, standardH
 
 // ── Routes ───────────────────────────────────────────
 app.get('/', (req, res) => res.json({ ok: true, name: 'midfinger-api' }))
-app.get('/health', (req, res) => res.json({ ok: true }))
+app.get('/health', (req, res) => res.json({ ok: true, storage: require('./utils/storage').enabled() ? 'cloudinary' : 'disk' }))
 app.use('/api/auth', require('./routes/auth'))
 app.use('/api/products', require('./routes/products'))
 app.use('/api/orders', require('./routes/orders'))

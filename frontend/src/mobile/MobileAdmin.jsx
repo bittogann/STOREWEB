@@ -5,6 +5,7 @@ import { api, getToken, login, WS_URL, TOKEN_KEY } from './api'
 import Orders from './Orders'
 import Products from './Products'
 import AddProduct from './AddProduct'
+import { useStorageStatus, STORAGE_WARN } from '../utils/storageStatus'
 import './mobile.css'
 
 const Icon = ({ d, size = 22 }) => (
@@ -61,6 +62,7 @@ export default function MobileAdmin() {
   const [loading, setLoading] = useState(false); const [error, setError] = useState('')
   const [msg, setMsg] = useState(null)
   const [fresh, setFresh] = useState([])
+  const storage = useStorageStatus()
   const [installEvt, setInstallEvt] = useState(null)
   const seen = useRef(null)
   const msgTimer = useRef(null)
@@ -190,6 +192,8 @@ export default function MobileAdmin() {
           Có {fresh.length} đơn mới: #{fresh[0].orderNumber}. Bấm để xem
         </button>
       )}
+
+      {storage === 'disk' && <div className="ma-warn" role="alert"><b>Cảnh báo:</b> {STORAGE_WARN}</div>}
 
       <main className="ma-main">
         {tab === 'orders' && <Orders orders={orders} loading={loading} error={error} reload={loadOrders} flash={flash} toast={toast} />}
