@@ -7,6 +7,7 @@ const DiscountCode = require('../models/DiscountCode')
 const authMiddleware = require('../middleware/auth')
 const { getContent } = require('../utils/content')
 const { calcDiscount, checkDiscountUsable } = require('../utils/discount')
+const { sendOrderMail } = require('../utils/mailer')
 
 // Phải khớp SHIPPING_OPTIONS trong Checkout.jsx
 const SHIPPING = { standard: 30000, express: 50000, danang: 0 }
@@ -26,7 +27,7 @@ router.post('/', async (req, res) => {
     for (const u of stockUpdates) await Product.updateOne({ id: u.productId }, { $inc: { stock: u.qty } })
   }
   try {
-    const { customer, items, shippingMethod = 'standard', discountCode, paymentMethod = 'cod' } = req.body
+    const { customer, items, shippingMethod = 'standard', discountCode, paymentMethod = 'cod', lang } = req.body
     if (!Array.isArray(items) || items.length === 0)
       return res.status(400).json({ success: false, message: 'Giỏ hàng trống.' })
     if (!customer?.email || !customer?.firstName)
@@ -94,7 +95,7 @@ router.post('/', async (req, res) => {
         address: customer.address || '', city: customer.city || '',
       },
       items: enrichedItems, subtotal, shippingFee, discount, total,
-      shippingMethod, paymentMethod, discountCode: entry?.code || null, status: 'pending',
+      shippingMethod, paymentMethod, lang: lang === 'en' ? 'en' : 'vi', discountCode: entry?.code || null, status: 'pending',
     })
     if (entry) await DiscountCode.updateOne({ _id: entry._id }, { $inc: { usedCount: 1 } })
 
@@ -105,6 +106,7 @@ router.post('/', async (req, res) => {
         total: order.total, itemCount: order.items.length,
       })
     }
+    sendOrderMail(order, 'created') // không chờ, không làm hỏng việc đặt hàng nếu email lỗi
     res.status(201).json({ success: true, order })
   } catch (err) {
     await rollback()

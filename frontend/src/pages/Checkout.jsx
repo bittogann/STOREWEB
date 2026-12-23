@@ -6,7 +6,7 @@ import { useAuthStore } from '../store/authStore'
 import { useEffect } from 'react'
 import { placeOrder, validateDiscount } from '../utils/api'
 import { fmt } from '../utils/format'
-import { useT } from '../i18n'
+import { useT, getLocale } from '../i18n'
 import PayQR from '../components/PayQR'
 import { usePayment } from '../hooks/usePayment'
 import { makeMemo } from '../utils/vietqr'
@@ -102,6 +102,7 @@ export default function Checkout({ onToast }) {
         shippingMethod: shipping,
         discountCode: discountCode.trim() || null,
         paymentMethod: payment,
+        lang: getLocale() === 'en-GB' ? 'en' : 'vi', // ngôn ngữ email gửi khách
       })
       clearCart()
       navigate(`/order-success?order=${res.data.order.orderNumber}&email=${encodeURIComponent(form.email)}`)

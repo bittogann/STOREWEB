@@ -20,6 +20,7 @@ const OrderSchema = new mongoose.Schema({
   total: { type: Number, required: true },
   shippingMethod: String,
   paymentMethod: String,
+  lang: { type: String, default: 'vi' },
   discountCode: { type: String, default: null },
   status: {
     type: String, default: 'pending', index: true,

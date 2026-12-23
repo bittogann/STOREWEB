@@ -16,6 +16,7 @@ const Category = require('../models/Category');
 const crypto = require('crypto');
 const { getContent } = require('../utils/content');
 const cloud = require('../utils/storage');
+const mailer = require('../utils/mailer')
 
 // ── Multer config ──────────────────────────────────────────────────────
 const storage = multer.diskStorage({
@@ -385,8 +386,11 @@ router.put('/orders/:orderNumber/status', adminAuth, async (req, res) => {
     }
   }
 
+  const changed = order.status !== req.body.status;
   order.status = req.body.status;
   await order.save();
+  // báo cho khách qua email khi trạng thái thật sự đổi (không gửi khi trả về "chờ xác nhận")
+  if (changed && req.body.status !== 'pending') mailer.sendOrderMail(order, req.body.status);
   res.json({ success: true, order });
 });
 
