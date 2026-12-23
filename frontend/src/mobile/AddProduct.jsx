@@ -46,7 +46,7 @@ export function PhotoPicker({ files, setFiles, max = 8 }) {
   )
 }
 
-export default function AddProduct({ categories, onDone, flash, toast, goProducts }) {
+export default function AddProduct({ categories, onDone, flash, toast, goProducts, template, clearTemplate }) {
   const blank = { name: '', price: '', oldPrice: '', category: '', stock: '10', desc: '' }
   const [f, setF] = useState(blank)
   const [sizes, setSizes] = useState(['S', 'M', 'L'])
@@ -58,6 +58,17 @@ export default function AddProduct({ categories, onDone, flash, toast, goProduct
   const set = (k, v) => { setF((p) => ({ ...p, [k]: v })); setErrs((e) => (e[k] ? { ...e, [k]: undefined } : e)) }
 
   useEffect(() => { if (!f.category && categories.length) set('category', categories[0]) }, [categories])
+
+  // "Dùng làm mẫu": điền sẵn thông tin từ một sản phẩm có sẵn (chưa có ảnh)
+  useEffect(() => {
+    if (!template) return
+    setF({ name: template.name || '', price: String(template.price || ''), oldPrice: template.oldPrice ? String(template.oldPrice) : '',
+      category: template.category || categories[0] || '', stock: String(template.stock || 10), desc: template.desc || '' })
+    if (template.sizes?.length) setSizes(template.sizes)
+    if (template.colors?.length) setColors(template.colors.map((c) => (typeof c === 'string' ? { name: c, hex: '#111111' } : c)))
+    setFiles([]); setCreated(null); setErrs({})
+    clearTemplate?.()
+  }, [template])
 
   const toggle = (arr, setArr, v, key = (x) => x) => { setErrs((e) => ({ ...e, sizes: undefined })); setArr(arr.some((x) => key(x) === key(v)) ? arr.filter((x) => key(x) !== key(v)) : [...arr, v]) }
 

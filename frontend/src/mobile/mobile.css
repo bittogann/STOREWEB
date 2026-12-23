@@ -115,3 +115,10 @@
 .ma-login .ma-sub{margin-bottom:10px}
 
 .ma-warn{margin:10px 16px 0;border-radius:12px;background:#fff3cd;color:#5c4400;padding:12px 14px;font-size:13px;line-height:1.5}
+
+.ma-stats{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;padding:12px 0 8px}
+.ma-stats>div,.ma-stats>button{border:1px solid #e6e4df;background:#fff;border-radius:12px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ma-stats b{font-family:"Anton",sans-serif;font-weight:400;font-size:18px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ma-stats span{font-size:11px;color:#777;line-height:1.25}
+.ma-stats .hot{background:#111;border-color:#111;color:#fff}
+.ma-stats .hot span{color:#ccc}

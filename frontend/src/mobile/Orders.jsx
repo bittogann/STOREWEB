@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, jsonBody, abs, money, timeAgo, STATUS, NEXT, PAY } from './api'
 import { Sheet, Pill } from './ui'
 
-const FILTERS = [['all', 'Tất cả'], ['pending', 'Chờ xác nhận'], ['confirmed', 'Đã xác nhận'], ['shipping', 'Đang giao'], ['delivered', 'Đã giao'], ['cancelled', 'Đã huỷ']]
+const FILTERS = [['pending', 'Chờ xác nhận'], ['all', 'Tất cả'], ['confirmed', 'Đã xác nhận'], ['shipping', 'Đang giao'], ['delivered', 'Đã giao'], ['cancelled', 'Đã huỷ']]
 const fullName = (o) => `${o.customer?.lastName || ''} ${o.customer?.firstName || ''}`.trim() || 'Khách'
 const addr = (o) => [o.customer?.address, o.customer?.city].filter(Boolean).join(', ')
 
 export default function Orders({ orders, loading, error, reload, flash, toast }) {
   const [filter, setFilter] = useState('all')
+  const picked = useRef(false)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(null)
   const [limit, setLimit] = useState(40)
@@ -16,6 +17,17 @@ export default function Orders({ orders, loading, error, reload, flash, toast })
     const c = { all: orders.length }
     orders.forEach((o) => { c[o.status] = (c[o.status] || 0) + 1 })
     return c
+  }, [orders])
+
+  // lần đầu có dữ liệu: nếu có đơn chờ xác nhận thì mở sẵn mục đó
+  useEffect(() => {
+    if (!picked.current && orders.length) { picked.current = true; if (counts.pending) setFilter('pending') }
+  }, [orders, counts])
+
+  const today = useMemo(() => {
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0)
+    const t = orders.filter((o) => new Date(o.createdAt) >= d0)
+    return { n: t.length, revenue: t.filter((o) => o.status !== 'cancelled').reduce((a, o) => a + (o.total || 0), 0) }
   }, [orders])
 
   const list = useMemo(() => {
@@ -28,6 +40,11 @@ export default function Orders({ orders, loading, error, reload, flash, toast })
 
   return (
     <div>
+      <div className="ma-stats">
+        <div><b>{today.n}</b><span>Đơn hôm nay</span></div>
+        <div><b>{money(today.revenue)}</b><span>Doanh thu hôm nay</span></div>
+        <button type="button" className={counts.pending ? 'hot' : ''} onClick={() => { setFilter('pending'); setLimit(40) }}><b>{counts.pending || 0}</b><span>Chờ xác nhận</span></button>
+      </div>
       <div className="ma-search"><input type="search" placeholder="Tìm mã đơn, tên, số điện thoại" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Tìm đơn hàng" /></div>
       <div className="ma-chips" role="tablist">
         {FILTERS.map(([k, l]) => (

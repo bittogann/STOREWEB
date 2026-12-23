@@ -6,18 +6,30 @@ import { baseText } from '../i18n'
 
 const vi = (s) => { try { return baseText('vi', s) || s } catch { return s } }
 
-export default function Products({ products, loading, error, reload, flash, toast, categories }) {
+export default function Products({ products, loading, error, reload, flash, toast, categories, useAsTemplate }) {
   const [q, setQ] = useState('')
+  const [filter, setFilter] = useState('all')
   const [open, setOpen] = useState(null)
+  const counts = useMemo(() => ({
+    all: products.length,
+    low: products.filter((p) => p.stock > 0 && p.stock <= 5).length,
+    out: products.filter((p) => p.stock <= 0).length,
+  }), [products])
   const list = useMemo(() => {
     const s = q.trim().toLowerCase()
-    return products.filter((p) => !s || p.name.toLowerCase().includes(s))
-  }, [products, q])
+    return products.filter((p) => (!s || p.name.toLowerCase().includes(s)) &&
+      (filter === 'all' || (filter === 'low' ? p.stock > 0 && p.stock <= 5 : p.stock <= 0)))
+  }, [products, q, filter])
   const current = open != null && products.find((p) => p.id === open)
 
   return (
     <div>
       <div className="ma-search"><input type="search" placeholder="Tìm sản phẩm" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Tìm sản phẩm" /></div>
+      <div className="ma-chips" role="tablist">
+        {[['all', 'Tất cả'], ['low', 'Sắp hết'], ['out', 'Hết hàng']].map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={filter === k} className={`ma-chip${filter === k ? ' on' : ''}`} onClick={() => setFilter(k)}>{l}<b>{counts[k]}</b></button>
+        ))}
+      </div>
       {error && <div className="ma-err">{error} <button type="button" onClick={() => reload(false)}>Thử lại</button></div>}
       {loading && !products.length && <p className="ma-empty">Đang tải sản phẩm…</p>}
       {!loading && !error && !list.length && <p className="ma-empty">Không có sản phẩm nào.</p>}
@@ -35,12 +47,13 @@ export default function Products({ products, loading, error, reload, flash, toas
           </li>
         ))}
       </ul>
-      {current && <EditSheet p={current} categories={categories} onClose={() => setOpen(null)} reload={reload} flash={flash} toast={toast} />}
+      {current && <EditSheet p={current} useAsTemplate={useAsTemplate} categories={categories} onClose={() => setOpen(null)} reload={reload} flash={flash} toast={toast} />}
     </div>
   )
 }
 
-function EditSheet({ p, categories, onClose, reload, flash, toast }) {
+function EditSheet({ p, useAsTemplate, categories, onClose, reload, flash, toast }) {
+  const [name, setName] = useState(p.name || '')
   const [price, setPrice] = useState(String(p.price || ''))
   const [oldPrice, setOldPrice] = useState(p.oldPrice ? String(p.oldPrice) : '')
   const [stock, setStock] = useState(String(p.stock ?? 0))
@@ -53,12 +66,13 @@ function EditSheet({ p, categories, onClose, reload, flash, toast }) {
 
   const save = async () => {
     if (busy) return
+    if (!name.trim()) { toast('Nhập tên sản phẩm', true); return }
     if (!Number(price)) { toast('Nhập giá bán', true); return }
     if (oldPrice && Number(oldPrice) <= Number(price)) { toast('Giá gốc phải lớn hơn giá bán', true); return }
     setBusy('Đang lưu…')
     try {
       await api(`/products/${p.id}`, jsonBody('PUT', {
-        price: Number(price), oldPrice: oldPrice ? Number(oldPrice) : null, isSale: !!oldPrice,
+        name: name.trim(), price: Number(price), oldPrice: oldPrice ? Number(oldPrice) : null, isSale: !!oldPrice,
         stock: Number(stock) || 0, category, soldOutSizes: soldOut,
       }))
       if (newFiles.length) {
@@ -94,6 +108,7 @@ function EditSheet({ p, categories, onClose, reload, flash, toast }) {
             </>}
       </div>
     }>
+      <Field label="Tên sản phẩm"><input value={name} onChange={(e) => setName(e.target.value)} autoCapitalize="characters" /></Field>
       <div className="ma-two">
         <Field label="Giá bán (₫)"><input inputMode="numeric" value={fmtNum(price)} onChange={(e) => setPrice(digits(e.target.value))} /></Field>
         <Field label="Giá gốc (nếu giảm)"><input inputMode="numeric" value={fmtNum(oldPrice)} onChange={(e) => setOldPrice(digits(e.target.value))} placeholder="Không giảm" /></Field>
@@ -126,6 +141,7 @@ function EditSheet({ p, categories, onClose, reload, flash, toast }) {
         </div>
       </Field>
       <Field label="Thêm ảnh mới"><PhotoPicker files={newFiles} setFiles={setNewFiles} max={6} /></Field>
+      <button type="button" className="ma-btn ghost" disabled={!!busy} onClick={() => { useAsTemplate(p); onClose() }}>Dùng làm mẫu để thêm sản phẩm mới</button>
     </Sheet>
   )
 }

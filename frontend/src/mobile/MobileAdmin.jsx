@@ -62,6 +62,7 @@ export default function MobileAdmin() {
   const [loading, setLoading] = useState(false); const [error, setError] = useState('')
   const [msg, setMsg] = useState(null)
   const [fresh, setFresh] = useState([])
+  const [template, setTemplate] = useState(null)
   const storage = useStorageStatus()
   const [installEvt, setInstallEvt] = useState(null)
   const seen = useRef(null)
@@ -197,8 +198,8 @@ export default function MobileAdmin() {
 
       <main className="ma-main">
         {tab === 'orders' && <Orders orders={orders} loading={loading} error={error} reload={loadOrders} flash={flash} toast={toast} />}
-        {tab === 'add' && <AddProduct categories={cats} onDone={() => loadProducts(true)} flash={flash} toast={toast} goProducts={() => setTab('products')} />}
-        {tab === 'products' && <Products products={products} categories={cats} loading={loading} error={error} reload={loadProducts} flash={flash} toast={toast} />}
+        {tab === 'add' && <AddProduct categories={cats} onDone={() => loadProducts(true)} flash={flash} toast={toast} goProducts={() => setTab('products')} template={template} clearTemplate={() => setTemplate(null)} />}
+        {tab === 'products' && <Products useAsTemplate={(p) => { setTemplate(p); setTab('add'); toast('Đã điền sẵn thông tin, thêm ảnh rồi đăng') }} products={products} categories={cats} loading={loading} error={error} reload={loadProducts} flash={flash} toast={toast} />}
         {tab === 'more' && (
           <div className="ma-more">
             <div className="ma-box">
