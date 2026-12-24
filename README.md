@@ -86,13 +86,13 @@ Mở `https://<tên-miền-web>/app` trên điện thoại, đăng nhập bằng
 
 Khách đặt hàng sẽ nhận email xác nhận. Mỗi khi admin đổi trạng thái đơn (Đã xác nhận, Đang giao, Đã giao, Đã huỷ) khách nhận thêm một email. Email bằng tiếng Việt hoặc tiếng Anh theo ngôn ngữ khách đang dùng khi đặt hàng.
 
-Render gói miễn phí chặn cổng SMTP nên backend gửi qua API của dịch vụ email. Cách dễ nhất là **Brevo** (miễn phí 300 email/ngày, không cần tên miền):
-1. Đăng ký tại brevo.com. Vào Senders, Domains & Dedicated IPs → Senders → thêm email của bạn và bấm link xác minh trong hộp thư.
-2. Vào SMTP & API → API Keys → tạo key mới.
-3. Trên Render → Environment thêm: `BREVO_API_KEY` (key vừa tạo), `MAIL_FROM` (đúng email đã xác minh ở bước 1), `MAIL_FROM_NAME` (tên hiện cho khách, VD MIDFINGER), tuỳ chọn `MAIL_REPLY_TO`.
-4. Mở `/health` trên backend, thấy `"mail":"brevo"` là đã bật.
+Render gói miễn phí chặn cổng SMTP nên backend gửi qua API của dịch vụ email. Dùng **Mailjet** (miễn phí 200 email/ngày, không cần tên miền):
+1. Đăng ký tại mailjet.com. Vào Account Settings → Senders & Domains → Add a sender address, thêm email của bạn và bấm link xác minh trong hộp thư.
+2. Vào Account Settings → REST API → API Key Management (hoặc SMTP and SEND API settings) để lấy **API Key** và **Secret Key**.
+3. Trên Render → Environment thêm: `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `MAIL_FROM` (đúng email đã xác minh ở bước 1), `MAIL_FROM_NAME` (tên hiện cho khách, VD MIDFINGER), tuỳ chọn `MAIL_REPLY_TO`.
+4. Mở `/health` trên backend, thấy `"mail":"mailjet"` là đã bật.
 
-Có tên miền riêng thì dùng Resend (`RESEND_API_KEY`, `MAIL_FROM` thuộc tên miền đã xác minh). Không điền gì thì web vẫn chạy bình thường, chỉ là không gửi email. Email lỗi không bao giờ làm hỏng việc đặt hàng hay đổi trạng thái.
+Cũng dùng được **Brevo** (`BREVO_API_KEY` + `MAIL_FROM`, miễn phí 300 email/ngày, không cần tên miền) hoặc **Resend** (`RESEND_API_KEY` + `MAIL_FROM`, cần tên miền riêng đã xác minh). Chỉ nên điền một dịch vụ. Không điền gì thì web vẫn chạy bình thường, chỉ là không gửi email. Email lỗi không bao giờ làm hỏng việc đặt hàng hay đổi trạng thái.
 
 ## 4. Lưu ý quan trọng khi dùng gói miễn phí
 

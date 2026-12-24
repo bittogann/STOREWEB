@@ -1,10 +1,17 @@
 // utils/mailer.js — gửi email giao dịch cho khách (xác nhận đơn, cập nhật trạng thái).
 // Dùng API qua HTTPS (Render gói miễn phí chặn cổng SMTP nên không dùng SMTP được).
-// Bật bằng một trong hai: BREVO_API_KEY (khuyên dùng, không cần tên miền) hoặc RESEND_API_KEY (cần tên miền riêng).
+// Bật bằng một trong ba: BREVO_API_KEY (không cần tên miền), MAILJET_API_KEY + MAILJET_SECRET_KEY (không cần tên miền)
+// hoặc RESEND_API_KEY (cần tên miền riêng).
 // Thêm MAIL_FROM (email người gửi, đã xác minh với dịch vụ) và tuỳ chọn MAIL_FROM_NAME, MAIL_REPLY_TO.
 const { getContent } = require('./content')
 
-const provider = () => (process.env.BREVO_API_KEY && process.env.MAIL_FROM ? 'brevo' : process.env.RESEND_API_KEY && process.env.MAIL_FROM ? 'resend' : null)
+const provider = () => {
+  if (!process.env.MAIL_FROM) return null
+  if (process.env.BREVO_API_KEY) return 'brevo'
+  if (process.env.MAILJET_API_KEY && process.env.MAILJET_SECRET_KEY) return 'mailjet'
+  if (process.env.RESEND_API_KEY) return 'resend'
+  return null
+}
 const enabled = () => !!provider()
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
@@ -137,6 +144,13 @@ async function send({ to, subject, html }) {
       headers: { 'api-key': process.env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({ sender: { name: fromName, email: fromEmail }, to: [{ email: to }], subject, htmlContent: html, ...(replyTo ? { replyTo: { email: replyTo } } : {}) }),
     })
+  } else if (pv === 'mailjet') {
+    const auth = Buffer.from(`${process.env.MAILJET_API_KEY}:${process.env.MAILJET_SECRET_KEY}`).toString('base64')
+    r = await fetch('https://api.mailjet.com/v3.1/send', {
+      method: 'POST',
+      headers: { Authorization: `Basic ${auth}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ Messages: [{ From: { Email: fromEmail, Name: fromName }, To: [{ Email: to }], Subject: subject, HTMLPart: html, ...(replyTo ? { ReplyTo: { Email: replyTo } } : {}) }] }),
+    })
   } else {
     r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -147,6 +161,11 @@ async function send({ to, subject, html }) {
   if (!r.ok) {
     const body = await r.text().catch(() => '')
     throw new Error(`Gửi email lỗi ${r.status}: ${body.slice(0, 300)}`)
+  }
+  if (pv === 'mailjet') {
+    const d = await r.json().catch(() => null)
+    const m = d?.Messages?.[0]
+    if (m && m.Status && m.Status !== 'success') throw new Error(`Mailjet từ chối: ${JSON.stringify(m.Errors || m).slice(0, 300)}`)
   }
   return { ok: true }
 }
